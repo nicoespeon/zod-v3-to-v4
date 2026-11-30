@@ -10,6 +10,13 @@ Entries below v1.17.1 were written by hand following the [Keep a Changelog](http
 
 ---
 
+## [1.22.4](https://github.com/nicoespeon/zod-v3-to-v4/compare/v1.22.3...v1.22.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* handle namespace imports and instanceof narrowing ([bd323d1](https://github.com/nicoespeon/zod-v3-to-v4/commit/bd323d10e8a1b3a67c2253e44eba2a3159b55890))
+
 ## [1.22.3](https://github.com/nicoespeon/zod-v3-to-v4/compare/v1.22.2...v1.22.3) (2026-11-09)
 
 
