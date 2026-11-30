@@ -133,6 +133,12 @@ describe("Zod v3 to v4", () => {
     it("replaces deprecated `z.nativeEnum()` with `z.enum()`", async () => {
       await runScenario("z-enum");
     });
+
+    it("renames `.Enum` and `.Values` on an enum schema imported from another file", async () => {
+      await runScenario("z-enum.imported-schema", [
+        "z-enum.imported-schema.dependency",
+      ]);
+    });
   });
 
   // https://zod.dev/v4/changelog?id=zarray
@@ -291,10 +297,16 @@ describe("Astro", () => {
   });
 });
 
-async function runScenario(fixturePath: string) {
+async function runScenario(fixturePath: string, dependencies: string[] = []) {
   const { input, output } = await readFixtures(fixturePath);
+  const dependencyFiles = await Promise.all(
+    dependencies.map(async (name) => ({
+      path: `${name}.ts`,
+      text: await readFile(`./test/__scenarios__/${name}.ts`, "utf-8"),
+    })),
+  );
 
-  const { actual, expected } = await transform(input, output);
+  const { actual, expected } = await transform(input, output, dependencyFiles);
 
   expect(actual).toEqual(expected);
 }
@@ -318,6 +330,7 @@ async function readFixtures(name: string) {
 async function transform(
   beforeText: string,
   afterText: string,
+  dependencyFiles: { path: string; text: string }[],
   path = "index.tsx",
 ) {
   const project = new Project({
@@ -328,6 +341,9 @@ async function transform(
     },
   });
 
+  dependencyFiles.forEach((file) =>
+    project.createSourceFile(file.path, file.text),
+  );
   const actualSourceFile = project.createSourceFile(path, beforeText);
   let actual =
     migrateZodV3ToV4(actualSourceFile, { migrateImportDeclarations: true }) ??

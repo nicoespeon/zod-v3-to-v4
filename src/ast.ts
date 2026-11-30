@@ -67,6 +67,17 @@ export function findRootExpression(
   }
 
   if (mainDeclaration?.isKind(SyntaxKind.ImportSpecifier)) {
+    const [exportedDeclaration] =
+      identifier?.getSymbol()?.getAliasedSymbol()?.getDeclarations() ?? [];
+    const exportedInitializer = exportedDeclaration
+      ?.asKind(SyntaxKind.VariableDeclaration)
+      ?.getInitializer();
+    if (
+      exportedInitializer?.isKind(SyntaxKind.CallExpression) ||
+      exportedInitializer?.isKind(SyntaxKind.PropertyAccessExpression)
+    ) {
+      return findRootExpression(exportedInitializer);
+    }
     return node;
   }
 

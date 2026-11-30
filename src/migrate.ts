@@ -181,11 +181,17 @@ function renameZSchemaEnumAccessors(sourceFile: SourceFile, zodName: string) {
     .filter((node) => {
       const rootNode = findRootExpression(node);
       const expression = rootNode?.getExpression();
+      const rootSourceFile = rootNode?.getSourceFile();
+      // An imported schema is declared with that file's own Zod import name
+      const rootZodName =
+        rootSourceFile && rootSourceFile !== sourceFile
+          ? getZodName(collectZodImportDeclarations(rootSourceFile))
+          : zodName;
 
       const isFromZodEnum =
         expression?.isKind(SyntaxKind.PropertyAccessExpression) &&
         expression.getName() === "enum" &&
-        expression.getExpression().getText() === zodName;
+        expression.getExpression().getText() === rootZodName;
 
       return isFromZodEnum;
     })
