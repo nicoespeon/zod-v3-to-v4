@@ -1,6 +1,8 @@
 import {
+  type Identifier,
   Node,
   ObjectLiteralExpression,
+  type PropertyAccessExpression,
   type SourceFile,
   SyntaxKind,
 } from "ts-morph";
@@ -375,13 +377,61 @@ export function convertZodErrorAddIssueToDirectPushes(
 
   sourceFile
     .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
-    .filter((expression) =>
-      isZodReference(zodName, ["ZodType", "ZodError"], expression),
-    )
     .filter((expression) => expression.getName() === "errors")
+    .filter(
+      (expression) =>
+        isZodReference(zodName, ["ZodType", "ZodError"], expression) ||
+        isNarrowedToZodError(zodName, expression),
+    )
     .forEach((expression) => {
       expression.getNameNode().replaceWithText("issues");
     });
+}
+
+// `if (e instanceof z.ZodError) { e.errors }`
+function isNarrowedToZodError(
+  zodName: string,
+  expression: PropertyAccessExpression,
+) {
+  const target = expression.getExpression();
+  if (!target.isKind(SyntaxKind.Identifier)) {
+    return false;
+  }
+
+  return expression
+    .getAncestors()
+    .filter((ancestor) => ancestor.isKind(SyntaxKind.IfStatement))
+    .some((ifStatement) => {
+      const thenStatement = ifStatement.getThenStatement();
+      const isInThenBranch = thenStatement.containsRange(
+        expression.getPos(),
+        expression.getEnd(),
+      );
+      return (
+        isInThenBranch &&
+        isInstanceofZodError(zodName, target, ifStatement.getExpression())
+      );
+    });
+}
+
+function isInstanceofZodError(
+  zodName: string,
+  target: Identifier,
+  condition: Node,
+) {
+  if (!condition.isKind(SyntaxKind.BinaryExpression)) {
+    return false;
+  }
+
+  const isInstanceof =
+    condition.getOperatorToken().getKind() === SyntaxKind.InstanceOfKeyword;
+  const targetSymbol = target.getSymbol();
+  const isSameVariable =
+    targetSymbol !== undefined &&
+    condition.getLeft().getSymbol() === targetSymbol;
+  const isZodError = condition.getRight().getText() === `${zodName}.ZodError`;
+
+  return isInstanceof && isSameVariable && isZodError;
 }
 
 function convertZodIssueToV4(node: Node) {

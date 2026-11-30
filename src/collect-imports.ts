@@ -30,8 +30,12 @@ export function collectZodImportDeclarations(sourceFile: SourceFile) {
 }
 
 export function getZodName(importDeclarations: ImportDeclaration[]) {
-  const zodImport = getZodImport(importDeclarations[0]);
-  const zodImportNode = zodImport?.getAliasNode() ?? zodImport?.getNameNode();
+  const importDeclaration = importDeclarations[0];
+  const zodImport = getZodImport(importDeclaration);
+  const zodImportNode =
+    zodImport?.getAliasNode() ??
+    zodImport?.getNameNode() ??
+    importDeclaration?.getNamespaceImport();
   return zodImportNode?.getText() ?? "z";
 }
 
@@ -48,21 +52,29 @@ export function collectZodReferences(
   const identifierMap = buildIdentifierMap(sourceFile);
 
   return {
-    zodReferences: importDeclarations.flatMap((importDeclaration) =>
-      importDeclaration.getNamedImports().flatMap((namedImport) => {
-        const namedNode =
-          namedImport.getAliasNode() ?? namedImport.getNameNode();
-        if (!namedNode.isKind(SyntaxKind.Identifier)) {
+    zodReferences: importDeclarations
+      .flatMap(getImportedNameNodes)
+      .flatMap((importedNode) => {
+        if (!importedNode.isKind(SyntaxKind.Identifier)) {
           return [];
         }
 
-        const name = namedNode.getText();
+        const name = importedNode.getText();
         const allReferences = identifierMap.get(name) ?? [];
-        return allReferences.filter((node) => node !== namedNode);
+        return allReferences.filter((node) => node !== importedNode);
       }),
-    ),
     identifierMap,
   };
+}
+
+function getImportedNameNodes(importDeclaration: ImportDeclaration) {
+  const namedNodes = importDeclaration
+    .getNamedImports()
+    .map(
+      (namedImport) => namedImport.getAliasNode() ?? namedImport.getNameNode(),
+    );
+  const namespaceNode = importDeclaration.getNamespaceImport();
+  return namespaceNode ? [...namedNodes, namespaceNode] : namedNodes;
 }
 
 /**

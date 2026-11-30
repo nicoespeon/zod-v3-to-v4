@@ -43,6 +43,10 @@ describe("Zod v3 to v4", () => {
       await runScenario("zod-error.push-to-issues");
     });
 
+    it("replaces deprecated `.errors` with `.issues` after `instanceof` narrowing", async () => {
+      await runScenario("zod-error.instanceof-narrowing");
+    });
+
     it("replaces deprecated `ZodIssueError` with literal strings", async () => {
       await runScenario("zod-error.zod-issue-code");
     });
@@ -194,6 +198,10 @@ describe("Zod v3 to v4", () => {
 
   it("handles import aliases", async () => {
     await runScenario("import-aliases");
+  });
+
+  it("handles namespace imports", async () => {
+    await runScenario("import-namespace");
   });
 
   it("handles zod/v3 migrateImportDeclarations", async () => {
