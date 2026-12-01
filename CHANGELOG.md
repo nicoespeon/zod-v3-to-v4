@@ -10,6 +10,15 @@ Entries below v1.17.1 were written by hand following the [Keep a Changelog](http
 
 ---
 
+## [1.22.5](https://github.com/nicoespeon/zod-v3-to-v4/compare/v1.22.4...v1.22.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* rename enum accessors on imported schemas ([f8d23f1](https://github.com/nicoespeon/zod-v3-to-v4/commit/f8d23f1b600c5f741f884935e80545165d2e155f)), closes [#210](https://github.com/nicoespeon/zod-v3-to-v4/issues/210)
+* skip non-Zod code in callbacks of Zod chains ([30254d8](https://github.com/nicoespeon/zod-v3-to-v4/commit/30254d84bbcc915bcd261b34e08afbbd53ced60a)), closes [#212](https://github.com/nicoespeon/zod-v3-to-v4/issues/212)
+* strip superRefine returns in named callbacks ([2d03b18](https://github.com/nicoespeon/zod-v3-to-v4/commit/2d03b18b604315867e9aa04ebb79e292b5d75f88)), closes [#211](https://github.com/nicoespeon/zod-v3-to-v4/issues/211)
+
 ## [1.22.4](https://github.com/nicoespeon/zod-v3-to-v4/compare/v1.22.3...v1.22.4) (2026-11-30)
 
 
