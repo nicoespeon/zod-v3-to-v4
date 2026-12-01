@@ -127,6 +127,10 @@ describe("Zod v3 to v4", () => {
       await runScenario("z-object.convert-merge");
     });
 
+    it("leaves non-Zod `.merge()` calls alone", async () => {
+      await runScenario("z-object.convert-merge.non-zod");
+    });
+
     it("supports nested `z.object()`", async () => {
       await runScenario("z-object.nested");
     });
@@ -212,6 +216,10 @@ describe("Zod v3 to v4", () => {
 
   it("handles namespace imports", async () => {
     await runScenario("import-namespace");
+  });
+
+  it("leaves non-Zod code in callbacks of a chain that takes a Zod schema alone", async () => {
+    await runScenario("non-zod-callbacks");
   });
 
   it("handles zod/v3 migrateImportDeclarations", async () => {

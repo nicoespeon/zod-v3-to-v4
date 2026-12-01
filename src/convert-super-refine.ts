@@ -1,10 +1,10 @@
 import { Identifier, Node, ReturnStatement, SyntaxKind } from "ts-morph";
-import { type ZodNode } from "./zod-node.ts";
+import { getDirectDescendantsOfKind, type ZodNode } from "./zod-node.ts";
 
 export function stripSuperRefineReturnValues(node: ZodNode) {
   const callExpressions = node.isKind(SyntaxKind.CallExpression)
-    ? [node, ...node.getDescendantsOfKind(SyntaxKind.CallExpression)]
-    : node.getDescendantsOfKind(SyntaxKind.CallExpression);
+    ? [node, ...getDirectDescendantsOfKind(node, SyntaxKind.CallExpression)]
+    : getDirectDescendantsOfKind(node, SyntaxKind.CallExpression);
 
   callExpressions
     .filter((call) => {

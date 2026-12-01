@@ -32,7 +32,11 @@ import {
   convertZodErrorMapType,
 } from "./convert-zod-errors.ts";
 import { replaceDeletedTypes } from "./replace-deleted-types.ts";
-import { isZodNode, type ZodNode } from "./zod-node.ts";
+import {
+  getDirectDescendantsOfKind,
+  isZodNode,
+  type ZodNode,
+} from "./zod-node.ts";
 
 interface Options {
   migrateImportDeclarations?: boolean;
@@ -127,8 +131,7 @@ const BEHAVIOR_CHANGING_APIS = new Set([
 ]);
 
 function renameZDefaultToZPrefault(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.Identifier)
+  getDirectDescendantsOfKind(node, SyntaxKind.Identifier)
     .filter(
       (id) =>
         id.getParentIfKind(SyntaxKind.PropertyAccessExpression) &&
@@ -160,8 +163,7 @@ function chainHasBehaviorChangingApi(node: Node): boolean {
 }
 
 function renameZNativeEnumToZEnum(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.Identifier)
+  getDirectDescendantsOfKind(node, SyntaxKind.Identifier)
     .filter(
       (id) =>
         id.getParentIfKind(SyntaxKind.PropertyAccessExpression) &&
@@ -221,8 +223,7 @@ const ZodIssueCodeToLiteralString: Record<string, string> = {
 } satisfies Record<ZodIssueCode, string>;
 
 function replaceZodIssueCodeWithLiteralStrings(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .filter((e) => e.getName() === "ZodIssueCode")
     .flatMap((e) => e.getParentIfKind(SyntaxKind.PropertyAccessExpression))
     .filter((e) => e !== undefined)
@@ -240,8 +241,7 @@ const OPTIONAL_SHORTHANDS: Record<string, string> = {
 };
 
 function convertOptionalShorthands(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .reverse()
     .filter((e) => Object.hasOwn(OPTIONAL_SHORTHANDS, e.getName()))
     .forEach((e) => {
@@ -257,8 +257,7 @@ function convertOptionalShorthands(node: ZodNode) {
 }
 
 function convertInstanceofFileToZFile(node: ZodNode, zodName: string) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .reverse()
     .filter((propAccess) => {
       if (propAccess.getName() !== "instanceof") {
@@ -297,8 +296,7 @@ const ZOD_CLASS_TO_BUILDER: Record<string, string> = {
 };
 
 function convertStaticCreateToBuilder(node: ZodNode, zodName: string) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .reverse()
     .forEach((propAccess) => {
       if (propAccess.getName() !== "create") {
@@ -332,8 +330,7 @@ function convertStaticCreateToBuilder(node: ZodNode, zodName: string) {
 }
 
 function convertDefAccess(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .reverse()
     .filter((e) => e.getName() === "_def")
     .forEach((e) => {

@@ -36,11 +36,8 @@ export function getDirectDescendantsOfKind<T extends SyntaxKind>(
         !child.isKind(SyntaxKind.FunctionExpression),
     )
     .flatMap((child) => {
-      if (child.isKind(kind)) {
-        return child;
-      }
-
-      return getDirectDescendantsOfKind(child, kind);
+      const nested = getDirectDescendantsOfKind(child, kind);
+      return child.isKind(kind) ? [child, ...nested] : nested;
     });
 }
 

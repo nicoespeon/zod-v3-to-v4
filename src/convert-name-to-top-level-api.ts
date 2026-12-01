@@ -4,7 +4,7 @@ import {
   PropertyAccessExpression,
   SyntaxKind,
 } from "ts-morph";
-import { type ZodNode } from "./zod-node.ts";
+import { getDirectDescendantsOfKind, type ZodNode } from "./zod-node.ts";
 
 export function convertZNumberPatternsToZInt(node: ZodNode, zodName: string) {
   convertNameToTopLevelApi(node, {
@@ -60,8 +60,7 @@ export function convertZCoercePatternsToTopLevelApi(
 ) {
   const names = ["bigint", "boolean", "date", "number", "string"];
 
-  node
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.CallExpression)
     // Start from the deepest, otherwise we can't get info from removed nodes
     .reverse()
     .filter((e) => {
@@ -153,8 +152,7 @@ function convertObjectMethodOnSchemaReference(node: ZodNode, zodName: string) {
   };
   const methodNames = Object.keys(methodMappings);
 
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     // Start from the deepest to handle nested cases
     .reverse()
     .filter((e) => methodNames.includes(e.getName()))
@@ -204,8 +202,7 @@ function convertObjectMethodOnSchemaReference(node: ZodNode, zodName: string) {
 }
 
 function convertZObjectMergeToExtend(node: ZodNode) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .filter((e) => e.getName() === "merge")
     .forEach((e) => {
       const parent = e.getFirstAncestorByKind(SyntaxKind.CallExpression);
@@ -213,8 +210,8 @@ function convertZObjectMergeToExtend(node: ZodNode) {
         return;
       }
 
-      const firstArg = parent.getArguments()[0];
-      if (!firstArg) {
+      const [firstArg, ...otherArgs] = parent.getArguments();
+      if (!firstArg || otherArgs.length > 0) {
         return;
       }
 
@@ -332,8 +329,7 @@ export function convertZRecordPatternsToTopLevelApi(
   node: ZodNode,
   zodName: string,
 ) {
-  node
-    .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+  getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
     .filter((e) => e.getName() === "record")
     .map((expression) => expression.getParent())
     .filter((e): e is CallExpression => !!e?.isKind(SyntaxKind.CallExpression))
@@ -663,8 +659,7 @@ function getCallExpressionsToConvert(
   }
 
   return (
-    node
-      .getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)
+    getDirectDescendantsOfKind(node, SyntaxKind.PropertyAccessExpression)
       .filter((e) => e.getName() === oldName)
       // Get the full call chain
       .map((expression) =>
