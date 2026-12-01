@@ -66,6 +66,10 @@ describe("Zod v3 to v4", () => {
     it("strips return values from superRefine callbacks", async () => {
       await runScenario("super-refine.strip-return-value");
     });
+
+    it("strips return values from superRefine callbacks passed by name", async () => {
+      await runScenario("super-refine.named-callback");
+    });
   });
 
   // https://zod.dev/v4/changelog?id=znumber
